@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Remote Jobs – Link in Bio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #13131a;
+    --card-border: #1e1e2e;
+    --accent: #00e5a0;
+    --accent2: #7b61ff;
+    --text: #f0f0f5;
+    --muted: #888899;
+    --remote-global: #00e5a0;
+    --remote-partial: #f5c542;
+    --tag-bg: rgba(0,229,160,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Ambient glow background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse, rgba(123,97,255,0.18) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 0 32px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.25);
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .header .accent { color: var(--accent); }
+
+  /* Filter tabs */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+
+  .filter-btn {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+
+  /* Job Cards */
+  .jobs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 18px 18px 14px;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .job-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .job-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0,229,160,0.3);
+    box-shadow: 0 8px 32px rgba(0,229,160,0.08);
+  }
+  .job-card:hover::before { opacity: 1; }
+
+  .job-card:nth-child(1) { animation-delay: 0.15s; }
+  .job-card:nth-child(2) { animation-delay: 0.22s; }
+  .job-card:nth-child(3) { animation-delay: 0.29s; }
+  .job-card:nth-child(4) { animation-delay: 0.36s; }
+  .job-card:nth-child(5) { animation-delay: 0.43s; }
+
+  .job-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .job-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    flex: 1;
+  }
+
+  .remote-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-global {
+    background: rgba(0,229,160,0.12);
+    color: var(--remote-global);
+    border: 1px solid rgba(0,229,160,0.25);
+  }
+
+  .badge-partial {
+    background: rgba(245,197,66,0.12);
+    color: var(--remote-partial);
+    border: 1px solid rgba(245,197,66,0.25);
+  }
+
+  .job-company {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .job-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .job-salary {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .job-tag {
+    font-size: 11px;
+    background: rgba(123,97,255,0.12);
+    color: #b0a0ff;
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+
+  .job-apply {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--card-border);
+    padding-top: 10px;
+  }
+
+  .apply-text {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .apply-arrow {
+    font-size: 18px;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .job-card:hover .apply-arrow { transform: translateX(4px); }
+
+  /* New badge */
+  .new-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+    animation: pulse 2s infinite;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER — edit your name/handle below -->
+  <div class="header">
+    <div class="avatar">💼</div>
+    <h1>Remote Jobs <span class="accent">with Tosin</span></h1>
+    <p>Hand-picked fully remote opportunities.<br/><strong style="color:var(--text)">Links provided are REFERRAL LINKS</strong></p>
+  </div>
+
+  <!-- FILTER BUTTONS -->
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterJobs('all', this)">All Jobs</button>
+    <button class="filter-btn" onclick="filterJobs('global', this)">🌍 Global Remote</button>
+    <button class="filter-btn" onclick="filterJobs('partial', this)">📍 Region Specific</button>
+  </div>
+
+  <div class="section-label">Latest Openings</div>
+
+  <!-- JOB LIST — rendered by JS below -->
+  <div class="jobs-list" id="jobsList"></div>
+
+  <div class="footer">
+    Updated regularly · Connect with me on all socials<br/>
+    <a href="https://linktr.ee/techsis29" target="_blank">Oluwatosin Babalola</a>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+//  ✏️  EDIT YOUR JOBS HERE — just copy/paste to add more
+// ============================================================
+const jobs = [
+  {
+    role: "Software Developer",
+    company: "Micro1",
+    salary: "$60 – $120 / Hr",
+    tags: ["Rust", "Python", "Golang", "Full-stack", "Java", "Node.js", "Android Development", "Ios Development"],
+    remote: "global",          // "global" = worldwide remote | "partial" = region-only
+    regionNote: "",            // leave blank if global; e.g. "US only" if partial
+    isNew: true,
+    link: "https://jobs.micro1.ai/post/981f9791-70f7-4e78-bd08-09bbe8c0ff25?referralCode=37d2c533-f6a4-4da2-a753-34436587e961&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+  },
+  {
+    role: "AI Model Assessment Specialist",
+    company: "Micro1",
+    salary: "$22 – $70 / hr",
+    tags: ["Ai model evaluation", "Analytical thinking", "Reading Comprehension", "Reading & Verbal Comm.", "Feedback Delivery", "Attention to Detail", "Quality Assurance", "Digital Collaboration Tools", "Remote work organization", "Time Management"],
+    remote: "global",
+    regionNote: "",
+    isNew: true,
+    link: "https://jobs.micro1.ai/post/681fb250-a874-423a-9c19-baf55a539fa3?referralCode=37d2c533-f6a4-4da2-a753-34436587e961&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+  },
+  {
+    role: "Data Scientist",
+    company: "Micro1",
+    salary: "$30 – $130 / hr",
+    tags: ["Statistics & Mathematics", "Data handling", "Data collecting", "Data analysis & modeling", "Data visualization", "Data cleansing", "Programming"],
+    remote: "global",
+    regionNote: "",
+    isNew: false,
+    link: "https://jobs.micro1.ai/post/4e8a5807-9cc3-4847-afa3-16cefb5dec7a?referralCode=37d2c533-f6a4-4da2-a753-34436587e961&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+  },
+  {
+    role: "UI/UX Designer",
+    company: "Micro1",
+    salary: "$22 – $70 / hr",
+    tags: ["Ui", "Ux", "Designing"],
+    remote: "global",
+    regionNote: "",
+    isNew: false,
+    link: "https://jobs.micro1.ai/post/0a82fd1e-73a3-481e-8e13-751a2cbed072?referralCode=37d2c533-f6a4-4da2-a753-34436587e961&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+  },
+  {
+    role: "Frontend Engineer",
+    company: "Micro1",
+    salary: "$60 – $120 / hr",
+    tags: ["React", "TypeScript", "Javascript"],
+    remote: "global",
+    regionNote: "",
+    isNew: true,
+    link: "https://jobs.micro1.ai/post/04efd226-3dc5-4514-8013-4fdf3a96d56c?referralCode=37d2c533-f6a4-4da2-a753-34436587e961&utm_source=referral&utm_medium=share&utm_campaign=job_referral"
+  }
+];
+// ============================================================
+
+function renderJobs(list) {
+  const container = document.getElementById('jobsList');
+  if (list.length === 0) {
+    container.innerHTML = '<div class="no-results">No jobs in this category yet. Check back soon!</div>';
+    return;
+  }
+  container.innerHTML = list.map((job, i) => `
+    <a class="job-card" href="${job.link}" target="_blank" rel="noopener" data-remote="${job.remote}" style="animation-delay:${0.15 + i * 0.07}s">
+      <div class="job-top">
+        <div class="job-role">
+          ${job.isNew ? '<span class="new-dot"></span>' : ''}${job.role}
+        </div>
+        <span class="remote-badge ${job.remote === 'global' ? 'badge-global' : 'badge-partial'}">
+          ${job.remote === 'global' ? '🌍 Global' : '📍 ' + (job.regionNote || 'Region')}
+        </span>
+      </div>
+      <div class="job-company">${job.company}</div>
+      <div class="job-meta">
+        <span class="job-salary">${job.salary}</span>
+        ${job.tags.map(t => `<span class="job-tag">${t}</span>`).join('')}
+      </div>
+      <div class="job-apply">
+        <span class="apply-text">Tap to apply with referral link</span>
+        <span class="apply-arrow">→</span>
+      </div>
+    </a>
+  `).join('');
+}
+
+function filterJobs(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = type === 'all' ? jobs : jobs.filter(j => j.remote === type);
+  renderJobs(filtered);
+}
+
+// Initial render
+renderJobs(jobs);
+</script>
+</body>
+</html>
